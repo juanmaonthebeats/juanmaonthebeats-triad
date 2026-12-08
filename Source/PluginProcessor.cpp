@@ -15,20 +15,22 @@ JMBTriadAudioProcessor::~JMBTriadAudioProcessor() = default;
 //==============================================================================
 juce::AudioProcessorValueTreeState::ParameterLayout JMBTriadAudioProcessor::createParameterLayout()
 {
+    using FloatAttr = juce::AudioParameterFloatAttributes;
+
     std::vector<std::unique_ptr<juce::RangedAudioParameter>> params;
 
     // Master
     params.push_back (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID ("inputGain", 1), "Input Gain",
         juce::NormalisableRange<float> (-18.0f, 18.0f, 0.1f), 0.0f,
-        juce::String(), juce::AudioProcessorParameter::genericParameter,
-        [] (float v, int) { return juce::String (v, 1) + " dB"; }, nullptr));
+        FloatAttr().withStringFromValueFunction (
+            [] (float v, int) { return juce::String (v, 1) + " dB"; })));
 
     params.push_back (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID ("outputGain", 1), "Output Gain",
         juce::NormalisableRange<float> (-18.0f, 18.0f, 0.1f), 0.0f,
-        juce::String(), juce::AudioProcessorParameter::genericParameter,
-        [] (float v, int) { return juce::String (v, 1) + " dB"; }, nullptr));
+        FloatAttr().withStringFromValueFunction (
+            [] (float v, int) { return juce::String (v, 1) + " dB"; })));
 
     params.push_back (std::make_unique<juce::AudioParameterBool> (
         juce::ParameterID ("bypass", 1), "Bypass", false));
@@ -37,14 +39,18 @@ juce::AudioProcessorValueTreeState::ParameterLayout JMBTriadAudioProcessor::crea
     params.push_back (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID ("xoLow", 1), "Low/Mid XO",
         juce::NormalisableRange<float> (60.0f, 500.0f, 1.0f, 0.5f), 180.0f,
-        juce::String(), juce::AudioProcessorParameter::genericParameter,
-        [] (float v, int) { return juce::String (static_cast<int> (v)) + " Hz"; }, nullptr));
+        FloatAttr().withStringFromValueFunction (
+            [] (float v, int) { return juce::String (static_cast<int> (v)) + " Hz"; })));
 
     params.push_back (std::make_unique<juce::AudioParameterFloat> (
         juce::ParameterID ("xoHigh", 1), "Mid/High XO",
         juce::NormalisableRange<float> (500.0f, 10000.0f, 1.0f, 0.5f), 2500.0f,
-        juce::String(), juce::AudioProcessorParameter::genericParameter,
-        [] (float v, int) { if (v >= 1000.0f) return juce::String (v / 1000.0f, 2) + " kHz"; return juce::String (static_cast<int> (v)) + " Hz"; }, nullptr));
+        FloatAttr().withStringFromValueFunction (
+            [] (float v, int)
+            {
+                if (v >= 1000.0f) return juce::String (v / 1000.0f, 2) + " kHz";
+                return juce::String (static_cast<int> (v)) + " Hz";
+            })));
 
     // Por banda: drive (saturacion), clip (threshold), mix
     auto makeBandParams = [&params] (const juce::String& prefix, const juce::String& niceName)
@@ -52,20 +58,20 @@ juce::AudioProcessorValueTreeState::ParameterLayout JMBTriadAudioProcessor::crea
         params.push_back (std::make_unique<juce::AudioParameterFloat> (
             juce::ParameterID (prefix + "Drive", 1), niceName + " Drive",
             juce::NormalisableRange<float> (0.0f, 100.0f, 0.1f), 0.0f,
-            juce::String(), juce::AudioProcessorParameter::genericParameter,
-            [] (float v, int) { return juce::String (static_cast<int> (v)) + "%"; }, nullptr));
+            FloatAttr().withStringFromValueFunction (
+                [] (float v, int) { return juce::String (static_cast<int> (v)) + "%"; })));
 
         params.push_back (std::make_unique<juce::AudioParameterFloat> (
             juce::ParameterID (prefix + "Clip", 1), niceName + " Clip",
             juce::NormalisableRange<float> (-18.0f, 0.0f, 0.1f), 0.0f,
-            juce::String(), juce::AudioProcessorParameter::genericParameter,
-            [] (float v, int) { return juce::String (v, 1) + " dB"; }, nullptr));
+            FloatAttr().withStringFromValueFunction (
+                [] (float v, int) { return juce::String (v, 1) + " dB"; })));
 
         params.push_back (std::make_unique<juce::AudioParameterFloat> (
             juce::ParameterID (prefix + "Mix", 1), niceName + " Mix",
             juce::NormalisableRange<float> (0.0f, 100.0f, 0.1f), 100.0f,
-            juce::String(), juce::AudioProcessorParameter::genericParameter,
-            [] (float v, int) { return juce::String (static_cast<int> (v)) + "%"; }, nullptr));
+            FloatAttr().withStringFromValueFunction (
+                [] (float v, int) { return juce::String (static_cast<int> (v)) + "%"; })));
     };
 
     makeBandParams ("low",  "Low");
