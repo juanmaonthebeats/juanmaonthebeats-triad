@@ -290,7 +290,8 @@ void JMBLookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle
     if (isTicked)
     {
         g.setFont (juce::Font (juce::FontOptions (12.0f).withStyle ("Bold")));
-        g.drawText ("*", area.removeFromLeft (14), juce::Justification::centredRight, false);
+        auto tickArea = area;
+        g.drawText ("*", tickArea.removeFromLeft (14), juce::Justification::centredRight, false);
     }
 
     juce::ignoreUnused (hasSubMenu);
