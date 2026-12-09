@@ -272,7 +272,7 @@ void JMBLookAndFeel::drawPopupMenuItem (juce::Graphics& g, const juce::Rectangle
     {
         auto r = area.toFloat().reduced (8.0f, 0.0f);
         g.setColour (JMBColors::gold.withAlpha (0.3f));
-        g.drawHorizontalLine (r.getCentreY(), r.getX(), r.getRight());
+        g.drawHorizontalLine (static_cast<int> (r.getCentreY()), r.getX(), r.getRight());
         return;
     }
 
@@ -604,7 +604,7 @@ void JMBBandModule::paint (juce::Graphics& g)
     const juce::String bandNum = (bandKind == BandKind::Low)  ? "01"
                                 : (bandKind == BandKind::Mid) ? "02" : "03";
     g.drawText (bandNum,
-                juce::Rectangle<int> (bounds.getRight() - 32, bounds.getBottom() - 16, 28, 12),
+                juce::Rectangle<float> (bounds.getRight() - 32.0f, bounds.getBottom() - 16.0f, 28.0f, 12.0f).toNearestInt(),
                 juce::Justification::centredRight, false);
 }
 
@@ -740,9 +740,10 @@ void JMBTriadAudioProcessorEditor::openZoomMenu()
     const std::array<float, 6> options { 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f };
     for (float opt : options)
     {
-        const juce::String label = juce::String ((int) (opt * 100.0f)) + "%";
-        m.addItem (juce::String ((int) (opt * 100.0f)), label, true,
-                   juce::approximatelyEqual (opt, currentZoom));
+        const int percent = static_cast<int> (opt * 100.0f);
+        const juce::String label = juce::String (percent) + "%";
+        const bool isCurrent = std::abs (opt - currentZoom) < 0.001f;
+        m.addItem (percent, label, true, isCurrent);
     }
 
     m.setLookAndFeel (&laf);
